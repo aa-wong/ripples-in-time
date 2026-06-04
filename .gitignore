@@ -1,0 +1,35 @@
+# YOLO weights (auto-downloaded on first run)
+*.pt
+*.engine
+*.onnx
+
+# Recorded output and screenshots
+*.mp4
+*.avi
+*.mov
+screenshot_*.jpg
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+env/
+.conda/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+
+# macOS
+.DS_Store

@@ -1,0 +1,12 @@
+name: ripples-in-time
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy
+  - jupyter
+  - ipywidgets
+  - pip
+  - pip:
+      - ultralytics
+      - opencv-python

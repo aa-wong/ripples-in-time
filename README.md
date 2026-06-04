@@ -1,0 +1,123 @@
+# Ripples in Time — Perception Layer
+
+![Ripples in Time at Trillium Park, Ontario Place](https://awe-portfolio-assets.s3.us-east-1.amazonaws.com/ripples-in-time/20260228-dscf0472.jpg)
+
+**Ripples in Time** is a human-scale spatial clock that renders the passing of time and movement through space as light and colour. A ring of pillars pulses gently to mark hours and minutes, while visitor movement becomes part of the interactive composition — the landscape and its inhabitants dancing together through changes in light.
+
+The installation was presented as part of [*Lumière: The Art of Light*](https://www.ontarioplace.com/) at Trillium Park, Ontario Place (January–March 2026), under the theme *"Rhythms of Light: Motion, Sound, and Time"* — one of 14 light installations by Ontario-based artists, on view nightly from 6pm to 11pm.
+
+This repository contains the **computer vision perception layer** of the installation: real-time people detection and proximity sensing that ran on NVIDIA Jetson Nano units at each pillar, feeding presence and movement data into the lighting composition system.
+
+## How It Works
+
+The perception system uses [YOLOv8](https://github.com/ultralytics/ultralytics) (nano variant, optimized for edge inference) to watch the space around each pillar:
+
+- **People detection** (`people_detector.py`) — detects and counts visitors in frame, providing presence data for the time-driven lighting compositions.
+- **Proximity detection** (`proximity_detector.py`) — measures how close visitors get to a reference object (the pillar), triggering interaction events when someone enters the threshold zone. The reference can be auto-detected from COCO classes or manually defined as a region of interest (ROI).
+
+Both run in real time on a Jetson Nano, with optional TensorRT export for faster on-device inference.
+
+## Repository Contents
+
+| File | Description |
+| --- | --- |
+| `people_detector.py` | Standalone people detection + counting CLI (webcam or video file) |
+| `proximity_detector.py` | Person-to-pillar proximity detection CLI with ROI selection, alerts, and visualization |
+| `people_detection_notebook.ipynb` | Interactive notebook for testing people detection with live camera preview |
+| `proximity_detection_notebook.ipynb` | Interactive notebook for tuning proximity detection: ROI selection, thresholds, Jetson performance tips |
+
+## Setup
+
+### Conda environment (recommended)
+
+```bash
+# Create and activate the environment
+conda create -n ripples-in-time python=3.10 -y
+conda activate ripples-in-time
+
+# Install dependencies
+pip install ultralytics opencv-python numpy
+
+# For the notebooks
+pip install jupyter ipywidgets
+```
+
+Or create the environment from the included `environment.yml`:
+
+```bash
+conda env create -f environment.yml
+conda activate ripples-in-time
+```
+
+The YOLOv8 nano weights (`yolov8n.pt`) download automatically on first run.
+
+### Plain pip
+
+```bash
+pip install ultralytics opencv-python numpy
+```
+
+### Jetson Nano
+
+```bash
+sudo apt-get update
+sudo apt-get install python3-pip libopenblas-base libopenmpi-dev
+pip3 install numpy opencv-python ultralytics
+```
+
+For best performance on Jetson, run with `--tensorrt` — the first run exports the model to a TensorRT engine (takes a few minutes), and subsequent runs load it directly.
+
+## Usage
+
+### People detection
+
+```bash
+python people_detector.py                     # webcam
+python people_detector.py --source video.mp4  # video file
+python people_detector.py --tensorrt          # TensorRT (Jetson)
+python people_detector.py --output out.mp4    # record annotated output
+```
+
+### Proximity detection
+
+```bash
+# Manually select the pillar region from the first frame
+python proximity_detector.py --select-roi
+
+# Or auto-detect a reference object by COCO class
+python proximity_detector.py --reference-class "fire hydrant"
+
+# Tune the trigger distance (pixels) and confidence
+python proximity_detector.py --select-roi --threshold 200 --confidence 0.6
+```
+
+Runtime keys: `q` quit · `r` reselect ROI · `s` save screenshot.
+
+### Notebooks
+
+The notebooks provide a live-preview workflow for on-site setup: preview the camera feed with a coordinate grid, pick ROI coordinates, tune thresholds, and record test footage — all without leaving Jupyter.
+
+```bash
+jupyter notebook proximity_detection_notebook.ipynb
+```
+
+## Gallery
+
+![Pillar ring at dusk](https://awe-portfolio-assets.s3.us-east-1.amazonaws.com/ripples-in-time/20260216-dscf0052.jpg)
+![Visitors interacting with the installation](https://awe-portfolio-assets.s3.us-east-1.amazonaws.com/ripples-in-time/20260221-20260221-dscf0251-hdr.jpg)
+![Ripples in Time at night](https://awe-portfolio-assets.s3.us-east-1.amazonaws.com/ripples-in-time/20260319-20260319-dscf0596-hdr.jpg)
+
+More on [Instagram](https://www.instagram.com/p/DVltK6ak16C/).
+
+## Technologies
+
+- **YOLOv8** (Ultralytics) for person detection
+- **OpenCV** for capture, visualization, and ROI tooling
+- **NVIDIA Jetson Nano** with optional **TensorRT** acceleration
+- Addressable LED lighting and pixel mapping across the pillar ring (lighting system in a separate component)
+
+## Credits
+
+- **Artist Collective:** Gathering
+- **Role:** Creative Technologist, AI/ML Engineer, Software Engineer & Collaborating Artist
+- Presented at *Lumière: The Art of Light*, Trillium Park, Ontario Place
