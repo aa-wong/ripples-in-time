@@ -9,6 +9,10 @@
 *.mov
 screenshot_*.jpg
 
+# Site-specific calibration output
+pillar_calibration*.json
+calibration_reference_frame*.jpg
+
 # Python
 __pycache__/
 *.py[cod]

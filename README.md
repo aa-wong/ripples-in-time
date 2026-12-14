@@ -25,6 +25,7 @@ Both run in real time on a Jetson Nano, with optional TensorRT export for faster
 | `proximity_detector.py` | Person-to-pillar proximity detection CLI with ROI selection, alerts, and visualization |
 | `people_detection_notebook.ipynb` | Interactive notebook for testing people detection with live camera preview |
 | `proximity_detection_notebook.ipynb` | Interactive notebook for tuning proximity detection: ROI selection, thresholds, Jetson performance tips |
+| `ripples_in_time_imx585.ipynb` | Full pillar-ring pipeline for the Arducam IMX585 4K camera: calibration, detection, and OSC output to TouchDesigner |
 
 ## Setup
 
@@ -101,6 +102,25 @@ The notebooks provide a live-preview workflow for on-site setup: preview the cam
 jupyter notebook proximity_detection_notebook.ipynb
 ```
 
+### Pillar-ring pipeline (Arducam IMX585)
+
+`ripples_in_time_imx585.ipynb` watches the whole ring from one distant, angled camera and sends pillar triggers to TouchDesigner over OSC. It is written for a Jetson Nano running Python 3.8 with a CUDA/GStreamer build of OpenCV and a Jetson build of PyTorch already installed. The first cell installs any other missing libraries.
+
+1. Plug the camera into a USB 3.0 port.
+2. In Cell 2, set `RING_DIAMETER_CM` (center to center across the ring), `NUM_PILLARS`, and the TouchDesigner IP and port.
+3. Run Cells 1, 2, 2b and 2c. Cell 2c lists the camera's formats and controls, and can lock exposure and white balance.
+4. Use Cell 2d to aim the camera, and set `DIGITAL_ZOOM` in Cell 2b.
+5. In Cell 4, click the pillar bases in order around the ring, starting with pillar 1. Recalibrate after any change to the zoom or camera position.
+6. Run Cells 6 and 7, check detections with Cell 9, then run Cell 8 for the live loop.
+
+Ground distances are corrected for the camera angle, assuming flat ground and evenly spaced pillars.
+
+| OSC address | Value |
+| --- | --- |
+| `/pillars/state` | One 0 or 1 per pillar |
+| `/pillar/N/triggered` | 0 or 1 |
+| `/pillar/N/distance` | Distance to the nearest person in cm, or -1 if nobody is detected |
+
 ## Gallery
 
 ![Pillar ring at dusk](https://awe-portfolio-assets.s3.us-east-1.amazonaws.com/ripples-in-time/20260216-dscf0052.jpg)
@@ -112,7 +132,8 @@ More on [Instagram](https://www.instagram.com/p/DVltK6ak16C/).
 ## Technologies
 
 - **YOLOv8** (Ultralytics) for person detection
-- **OpenCV** for capture, visualization, and ROI tooling
+- **OpenCV** for capture, visualization, ROI tooling, and ground-plane correction
+- **OSC** (python-osc) for sending pillar triggers to **TouchDesigner**
 - **NVIDIA Jetson Nano** with optional **TensorRT** acceleration
 - Addressable LED lighting and pixel mapping across the pillar ring (lighting system in a separate component)
 
