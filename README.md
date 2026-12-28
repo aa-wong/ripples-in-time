@@ -23,6 +23,7 @@ Both run in real time on a Jetson Nano, with optional TensorRT export for faster
 | --- | --- |
 | `people_detector.py` | Standalone people detection + counting CLI (webcam or video file) |
 | `proximity_detector.py` | Person-to-pillar proximity detection CLI with ROI selection, alerts, and visualization |
+| `run_detection.py` | Background pillar-ring detection for the installation, configured from the notebook; starts at boot and restarts after a crash |
 | `people_detection_notebook.ipynb` | Interactive notebook for testing people detection with live camera preview |
 | `proximity_detection_notebook.ipynb` | Interactive notebook for tuning proximity detection: ROI selection, thresholds, Jetson performance tips |
 | `ripples_in_time_webcam.ipynb` | The same pillar-ring pipeline for a Logitech USB webcam at 1080p |
@@ -109,12 +110,34 @@ jupyter notebook proximity_detection_notebook.ipynb
 
 1. Plug in the camera. The Arducam needs a USB 3.0 port.
 2. In Cell 2, set `RING_DIAMETER_CM` (center to center across the ring), `NUM_PILLARS`, and the TouchDesigner IP and port.
-3. Run Cells 1, 2, 2b and 2c. Cell 2c lists the camera's formats and controls, and can lock exposure and white balance (and focus on the webcam).
+3. Run Cells 0, 1, 2, 2b and 2c. Cell 0 pauses background detection, if it is running, to free the camera. Cell 2c lists the camera's formats and controls, and can lock exposure and white balance (and focus on the webcam).
 4. Use Cell 2d to aim the camera, and set `DIGITAL_ZOOM` in Cell 2b.
 5. In Cell 4, click the pillar bases in order around the ring, starting with pillar 1. Recalibrate after any change to the zoom or camera position.
-6. Run Cells 6 and 7, check detections with Cell 9, then run Cell 8 for the live loop.
+6. Run Cells 6 and 7, check detections with Cell 9, and try the live loop in Cell 8.
+7. Run Cell 11 to save the configuration and start background detection for the installation (see below).
 
 Ground distances are corrected for the camera angle, assuming flat ground and evenly spaced pillars.
+
+#### Running unattended
+
+The notebook is the setup tool, and `run_detection.py` does the detection. They share one file, `ripples_config.json`, which holds every setting and the calibration.
+
+- **Cell 0** pauses the background detection so the notebook can use the camera.
+- **Cell 11** saves `ripples_config.json` and starts `run_detection.py` as a background service. The service runs without Jupyter, a browser or a remote-desktop session. It starts at every boot, restarts 5 seconds after a crash, and reconnects the camera if it is unplugged.
+- **Cell 12** shows whether the service is running and its recent log.
+
+Keep `run_detection.py` in the same folder as the notebook. The first time you run Cell 11, it may ask you to run `sudo loginctl enable-linger <user>` once in a terminal, so the service can start at boot without anyone logging in. After Cell 11, shut down the notebook kernel to free memory for the service.
+
+The same commands work in a terminal, without sudo:
+
+| Task | Command |
+| --- | --- |
+| Start or restart with the saved config | `python3 run_detection.py start` |
+| Stop it, e.g. to use the camera in the notebook | `python3 run_detection.py stop` |
+| Show status and recent log | `python3 run_detection.py status` |
+| Stop it and don't start it at boot | `python3 run_detection.py disable` |
+
+If the config is missing or incomplete (for example, `RING_DIAMETER_CM` isn't set), the service stops and logs the reason instead of retrying. Save the config again from Cell 11 to start it.
 
 | OSC address | Value |
 | --- | --- |
